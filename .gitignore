@@ -11,3 +11,8 @@ dist-ssr
 .vinxi
 __unconfig*
 todos.json
+.claude/
+.impeccable/
+.impeccable.md
+CLAUDE.md
+PRODUCT.md

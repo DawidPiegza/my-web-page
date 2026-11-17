@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { Box, Button, Container, Grid, Typography } from '@mui/material'
 import me_main_photo from '../../public/me_main_photo.png'
+import { fadeIn, rise } from '#/ui/motion'
 
 export const Route = createFileRoute('/')({ component: Home })
 
@@ -47,6 +48,7 @@ function Home() {
                   lg: 'h2.fontSize',
                 },
                 marginTop: 'auto',
+                ...rise(0),
               }}
               color="textPrimary"
             >
@@ -60,11 +62,15 @@ function Home() {
                   xs: 'h4.fontSize',
                   lg: 'h2.fontSize',
                 },
+                ...rise(80),
               }}
               color="textPrimary"
               gutterBottom
             >
-              I'm <span style={{ color: '#2563EB' }}>Dawid Piegza</span>
+              I'm{' '}
+              <Box component="span" sx={{ color: 'primary.main' }}>
+                Dawid Piegza
+              </Box>
             </Typography>
           </Grid>
           <Grid size={12}>
@@ -78,17 +84,20 @@ function Home() {
                   xs: 'body1.fontSize',
                   lg: 'h5.fontSize',
                 },
+                ...rise(160),
               }}
               color="textPrimary"
               gutterBottom
             >
               I'm a{' '}
-              <span style={{ color: '#2563EB' }}>
+              <Box component="span" sx={{ color: 'primary.main' }}>
                 junior network administrator
-              </span>{' '}
+              </Box>{' '}
               based in Kraków, Poland, with a solid foundation in{' '}
-              <span style={{ color: '#2563EB' }}>web development</span> and a
-              passion for technology.
+              <Box component="span" sx={{ color: 'primary.main' }}>
+                web development
+              </Box>{' '}
+              and a passion for technology.
             </Typography>
           </Grid>
           <Grid
@@ -111,6 +120,7 @@ function Home() {
               sx={{
                 height: 'auto',
                 width: '75%',
+                ...fadeIn(240),
               }}
               alt="Me main photo"
               src={me_main_photo}
@@ -123,6 +133,7 @@ function Home() {
                 xs: 2,
                 lg: 5,
               },
+              ...rise(240),
             }}
           >
             <Button
@@ -155,6 +166,7 @@ function Home() {
             sx={{
               height: 'auto',
               width: '75%',
+              ...fadeIn(240),
             }}
             alt="Me main photo"
             src={me_main_photo}

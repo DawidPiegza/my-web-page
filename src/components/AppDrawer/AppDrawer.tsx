@@ -9,12 +9,11 @@ import {
   ListItemText,
   Typography,
 } from '@mui/material'
-import SendIcon from '@mui/icons-material/Send'
 import HomeIcon from '@mui/icons-material/Home'
 import PersonIcon from '@mui/icons-material/Person'
-import WorkIcon from '@mui/icons-material/Work'
 import ContactPageIcon from '@mui/icons-material/ContactPage'
 import CloseIcon from '@mui/icons-material/Close'
+import { useNavigate } from '@tanstack/react-router'
 
 interface IAppDrawerProps {
   open: boolean
@@ -22,11 +21,11 @@ interface IAppDrawerProps {
 }
 
 export function AppDrawer({ open, setOpen }: IAppDrawerProps) {
+  const navigate = useNavigate()
+
   const drawerList = [
     { text: 'Home', navigationLink: '/', icon: <HomeIcon /> },
-    { text: 'About', navigationLink: '/about', icon: <PersonIcon /> },
-    { text: 'Projects', navigationLink: '/projects', icon: <WorkIcon /> },
-    { text: 'Skills', navigationLink: '/skills', icon: <SendIcon /> },
+    { text: 'About', navigationLink: '/about_me', icon: <PersonIcon /> },
     {
       text: 'Contact',
       navigationLink: '/contact',
@@ -113,7 +112,10 @@ export function AppDrawer({ open, setOpen }: IAppDrawerProps) {
               <ListItemButton
                 key={item.text}
                 dense
-                onClick={() => setOpen(false)}
+                onClick={() => {
+                  setOpen(false)
+                  navigate({ to: item.navigationLink })
+                }}
                 sx={{
                   minHeight: 46,
                   px: 1.5,

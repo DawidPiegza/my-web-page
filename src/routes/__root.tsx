@@ -10,9 +10,11 @@ import appCss from '../styles.css?url'
 import type { QueryClient } from '@tanstack/react-query'
 import { Navbar } from '#/components/Navbar/Navbar'
 import { ThemeProvider } from '@mui/material/styles'
+import CssBaseline from '@mui/material/CssBaseline'
 import { networkLightTheme, networkDarkTheme } from '../ui/webPageTheme'
 import { useState } from 'react'
 import { AppDrawer } from '#/components/AppDrawer/AppDrawer'
+import { Footer } from '#/components/Footer/Footer'
 
 interface MyRouterContext {
   queryClient: QueryClient
@@ -71,15 +73,12 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     <ThemeProvider
       theme={currentTheme === 'light' ? networkLightTheme : networkDarkTheme}
     >
+      <CssBaseline enableColorScheme />
       <html lang="en">
         <head>
           <HeadContent />
         </head>
-        <body
-          style={{
-            backgroundColor: currentTheme === 'dark' ? '#0B1220' : '#F1F5F9',
-          }}
-        >
+        <body>
           <Navbar
             currentTheme={currentTheme}
             setCurrentTheme={setCurrentTheme}
@@ -87,6 +86,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           />
           <AppDrawer open={open} setOpen={setOpen} />
           {children}
+          <Footer />
           <TanStackDevtools
             config={{
               position: 'bottom-right',
