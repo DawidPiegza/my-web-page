@@ -13,7 +13,9 @@ import HomeIcon from '@mui/icons-material/Home'
 import PersonIcon from '@mui/icons-material/Person'
 import ContactPageIcon from '@mui/icons-material/ContactPage'
 import CloseIcon from '@mui/icons-material/Close'
+import { useContext } from 'react'
 import { useNavigate } from '@tanstack/react-router'
+import { AppLanguageContext } from '#/contexts/AppLanguageContext'
 
 interface IAppDrawerProps {
   open: boolean
@@ -22,12 +24,18 @@ interface IAppDrawerProps {
 
 export function AppDrawer({ open, setOpen }: IAppDrawerProps) {
   const navigate = useNavigate()
+  const { language } = useContext(AppLanguageContext)
+  const isPL = language.appLanguage === 'PL'
 
   const drawerList = [
-    { text: 'Home', navigationLink: '/', icon: <HomeIcon /> },
-    { text: 'About', navigationLink: '/about_me', icon: <PersonIcon /> },
+    { text: isPL ? 'Start' : 'Home', navigationLink: '/', icon: <HomeIcon /> },
     {
-      text: 'Contact',
+      text: isPL ? 'O mnie' : 'About',
+      navigationLink: '/about_me',
+      icon: <PersonIcon />,
+    },
+    {
+      text: isPL ? 'Kontakt' : 'Contact',
       navigationLink: '/contact',
       icon: <ContactPageIcon />,
     },
@@ -80,12 +88,14 @@ export function AppDrawer({ open, setOpen }: IAppDrawerProps) {
             <Box>
               <Typography variant="body1">Dawid Piegza</Typography>
               <Typography variant="caption" color="text.secondary">
-                Network administrator
+                {isPL ? 'Administrator sieci' : 'Network administrator'}
               </Typography>
             </Box>
           </Box>
           <IconButton
-            aria-label="Close navigation menu"
+            aria-label={
+              isPL ? 'Zamknij menu nawigacji' : 'Close navigation menu'
+            }
             onClick={() => setOpen(false)}
             size="small"
           >
@@ -97,7 +107,7 @@ export function AppDrawer({ open, setOpen }: IAppDrawerProps) {
 
         <Box
           component="nav"
-          aria-label="Main navigation"
+          aria-label={isPL ? 'Główna nawigacja' : 'Main navigation'}
           sx={{ px: 1.5, py: 2 }}
         >
           <Typography
@@ -105,7 +115,7 @@ export function AppDrawer({ open, setOpen }: IAppDrawerProps) {
             color="text.secondary"
             sx={{ px: 1.5, letterSpacing: '0.12em' }}
           >
-            Navigation
+            {isPL ? 'Nawigacja' : 'Navigation'}
           </Typography>
           <List disablePadding sx={{ mt: 1 }}>
             {drawerList.map((item) => (
@@ -147,7 +157,7 @@ export function AppDrawer({ open, setOpen }: IAppDrawerProps) {
           <Divider />
           <Box sx={{ px: 3, py: 2 }}>
             <Typography variant="caption" color="text.secondary">
-              Kraków, Poland
+              {isPL ? 'Kraków, Polska' : 'Kraków, Poland'}
             </Typography>
           </Box>
         </Box>

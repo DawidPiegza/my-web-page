@@ -12,9 +12,12 @@ import { Navbar } from '#/components/Navbar/Navbar'
 import { ThemeProvider } from '@mui/material/styles'
 import CssBaseline from '@mui/material/CssBaseline'
 import { networkLightTheme, networkDarkTheme } from '../ui/webPageTheme'
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { AppDrawer } from '#/components/AppDrawer/AppDrawer'
 import { Footer } from '#/components/Footer/Footer'
+import AppLanguageProvider, {
+  AppLanguageContext,
+} from '#/contexts/AppLanguageContext'
 
 interface MyRouterContext {
   queryClient: QueryClient
@@ -31,19 +34,21 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         content: 'width=device-width, initial-scale=1',
       },
       {
-        title: 'Dawid Piegza - Administrator IT',
+        title: 'Dawid Piegza - Network administrator',
       },
       {
         name: 'description',
-        content: 'Dawid Piegza - Administrator IT',
+        content:
+          'Dawid Piegza - junior network administrator in Kraków, Poland. Portfolio and contact.',
       },
       {
         property: 'og:title',
-        content: 'Dawid Piegza - Administrator IT',
+        content: 'Dawid Piegza - Network administrator',
       },
       {
         property: 'og:description',
-        content: 'Dawid Piegza - Administrator IT',
+        content:
+          'Dawid Piegza - junior network administrator in Kraków, Poland. Portfolio and contact.',
       },
       {
         name: 'theme-color',
@@ -57,15 +62,24 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       },
       {
         rel: 'icon',
-        href: '../public/favicon.ico',
+        href: '/favicon.ico',
       },
     ],
   }),
-  shellComponent: RootDocument,
+  shellComponent: RootShell,
 })
+
+function RootShell({ children }: { children: React.ReactNode }) {
+  return (
+    <AppLanguageProvider>
+      <RootDocument>{children}</RootDocument>
+    </AppLanguageProvider>
+  )
+}
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   const [currentTheme, setCurrentTheme] = useState<'light' | 'dark'>('dark')
+  const { language } = useContext(AppLanguageContext)
 
   const [open, setOpen] = useState(false)
 
@@ -74,7 +88,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       theme={currentTheme === 'light' ? networkLightTheme : networkDarkTheme}
     >
       <CssBaseline enableColorScheme />
-      <html lang="en">
+      <html lang={language.appLanguage === 'PL' ? 'pl' : 'en'}>
         <head>
           <HeadContent />
         </head>

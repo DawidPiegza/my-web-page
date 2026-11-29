@@ -1,8 +1,6 @@
-import { useState } from 'react'
-import type { FormEvent } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
+import { sendMessageFunction } from '#/utils/functions/sendMessage.function'
 import {
-  Alert,
   Box,
   Button,
   Container,
@@ -11,58 +9,46 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
-import { z } from 'zod'
-import { MESSAGE_MAX_LENGTH, contactMessageSchema } from '#/lib/contact-schema'
-import { sendContactMessage } from '#/server/contact'
+import { useContext } from 'react'
 import { rise } from '#/ui/motion'
+import { AppLanguageContext } from '#/contexts/AppLanguageContext'
+import { useForm } from '@tanstack/react-form'
+import { createContactMessageSchema } from '#/db/schema/message'
 
 export const Route = createFileRoute('/contact/')({
   component: ContactPage,
 })
 
-type FieldErrors = { email?: string; message?: string }
-type SubmitStatus = 'idle' | 'sending' | 'sent' | 'error'
-
-const nextSteps = [
-  'You send your email address and message.',
-  'I receive your message and read it.',
-  'I reply to the email address you provided.',
-]
-
 function ContactPage() {
-  const [email, setEmail] = useState('')
-  const [message, setMessage] = useState('')
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
-  const [status, setStatus] = useState<SubmitStatus>('idle')
+  const { language } = useContext(AppLanguageContext)
+  const isPL = language.appLanguage === 'PL'
+  const steps = isPL
+    ? [
+        'Wysyłasz adres e-mail i wiadomość.',
+        'Ja otrzymuję wiadomość i ją czytam.',
+        'Odpowiadam na podany adres e-mail.',
+      ]
+    : [
+        'You send your email address and message.',
+        'I receive your message and read it.',
+        'I reply to the email address you provided.',
+      ]
 
-  const isSending = status === 'sending'
+  const contactMessageSchema = createContactMessageSchema(language.appLanguage)
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-
-    const result = contactMessageSchema.safeParse({ email, message })
-    if (!result.success) {
-      const { fieldErrors: issues } = z.flattenError(result.error)
-      setFieldErrors({
-        email: issues.email?.[0],
-        message: issues.message?.[0],
-      })
-      return
-    }
-
-    setFieldErrors({})
-    setStatus('sending')
-
-    try {
-      await sendContactMessage({ data: result.data })
-      setEmail('')
-      setMessage('')
-      setStatus('sent')
-    } catch {
-      setStatus('error')
-    }
-  }
-
+  const form = useForm({
+    defaultValues: {
+      email: '',
+      message: '',
+    },
+    validators: {
+      onBlur: contactMessageSchema,
+      onSubmit: contactMessageSchema,
+    },
+    onSubmit: async ({ value }) => {
+      await sendMessageFunction({ data: contactMessageSchema.parse(value) })
+    },
+  })
   return (
     <Container
       component="main"
@@ -84,14 +70,15 @@ function ContactPage() {
           ...rise(0),
         }}
       >
-        Contact
+        {isPL ? 'Kontakt' : 'Contact'}
       </Typography>
       <Typography
         color="textSecondary"
         sx={{ mt: 1.5, maxWidth: '60ch', ...rise(80) }}
       >
-        Got a question or a project in mind? Leave your email address and a
-        message, and I will reply to the email address you provide.
+        {isPL
+          ? 'Masz pytanie lub projekt na myśli? Zostaw adres e-mail i wiadomość, a odpowiem na podany adres.'
+          : 'Got a question or a project in mind? Leave your email address and a message, and I will reply to the email address you provide.'}
       </Typography>
 
       <Grid container spacing={{ xs: 6, md: 8 }} sx={{ mt: { xs: 5, md: 7 } }}>
@@ -102,7 +89,7 @@ function ContactPage() {
             color="textPrimary"
             sx={rise(160)}
           >
-            What happens next
+            {isPL ? 'Co dalej' : 'What happens next'}
           </Typography>
           <Box
             component="ol"
@@ -116,7 +103,7 @@ function ContactPage() {
               ...rise(240),
             }}
           >
-            {nextSteps.map((step, index) => (
+            {steps.map((step, index) => (
               <Box
                 component="li"
                 key={step}
@@ -146,86 +133,67 @@ function ContactPage() {
           </Box>
         </Grid>
 
-        <Grid size={{ xs: 12, md: 7 }}>
+        <Grid
+          size={{ xs: 12, md: 7 }}
+          component="form"
+          onSubmit={(e) => {
+            e.preventDefault()
+            form.handleSubmit(e)
+          }}
+        >
           <Paper variant="outlined" sx={{ p: { xs: 3, md: 4 }, ...rise(160) }}>
             <Typography variant="h5" component="h2" color="textPrimary">
-              Send a message
+              {isPL ? 'Napisz wiadomość' : 'Send a message'}
             </Typography>
-
-            {status === 'sent' && (
-              <Alert severity="success" sx={{ mt: 3, ...rise(0) }}>
-                Your message has been sent. Thank you, I will get back to you at
-                the email address you provided.
-              </Alert>
-            )}
-
-            {status === 'error' && (
-              <Alert severity="error" sx={{ mt: 3, ...rise(0) }}>
-                Your message could not be sent. Check your connection and try
-                again. Your text has been kept.
-              </Alert>
-            )}
-
-            <Box
-              component="form"
-              noValidate
-              onSubmit={handleSubmit}
+            <form.Field
+              name="email"
+              children={(field) => (
+                <TextField
+                  label={isPL ? 'Adres e-mail' : 'Email address'}
+                  type="email"
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  error={field.state.meta.errors.length > 0}
+                  helperText={field.state.meta.errors
+                    .map((err) => String(err?.message))
+                    .join(', ')}
+                  fullWidth
+                  margin="normal"
+                />
+              )}
+            />
+            <form.Field
+              name="message"
+              children={(field) => (
+                <TextField
+                  label={isPL ? 'Wiadomość' : 'Message'}
+                  type="text"
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  error={field.state.meta.errors.length > 0}
+                  helperText={field.state.meta.errors
+                    .map((err) => String(err?.message))
+                    .join(', ')}
+                  fullWidth
+                  margin="normal"
+                  multiline
+                  rows={4}
+                />
+              )}
+            />
+            <Button
+              type="submit"
+              variant="contained"
+              disableElevation
               sx={{
-                mt: 4,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 3,
+                alignSelf: { xs: 'stretch', sm: 'flex-start' },
+                ...rise(400),
               }}
             >
-              <TextField
-                name="email"
-                label="Email address"
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                error={Boolean(fieldErrors.email)}
-                helperText={fieldErrors.email}
-                disabled={isSending}
-                fullWidth
-                required
-                sx={rise(240)}
-              />
-
-              <TextField
-                name="message"
-                label="Message"
-                value={message}
-                onChange={(event) => setMessage(event.target.value)}
-                error={Boolean(fieldErrors.message)}
-                helperText={
-                  fieldErrors.message ??
-                  `${message.length} / ${MESSAGE_MAX_LENGTH}`
-                }
-                slotProps={{
-                  htmlInput: { maxLength: MESSAGE_MAX_LENGTH },
-                }}
-                disabled={isSending}
-                multiline
-                minRows={6}
-                fullWidth
-                required
-                sx={rise(320)}
-              />
-
-              <Button
-                type="submit"
-                variant="contained"
-                disableElevation
-                disabled={isSending}
-                sx={{
-                  alignSelf: { xs: 'stretch', sm: 'flex-start' },
-                  ...rise(400),
-                }}
-              >
-                {isSending ? 'Sending…' : 'Send message'}
-              </Button>
-            </Box>
+              {isPL ? 'Wyślij wiadomość' : 'Send message'}
+            </Button>
           </Paper>
         </Grid>
       </Grid>

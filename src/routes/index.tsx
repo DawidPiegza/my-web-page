@@ -1,11 +1,16 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { Box, Button, Container, Grid, Typography } from '@mui/material'
-import me_main_photo from '../../public/me_main_photo.png'
+import { useContext } from 'react'
+import me_main_photo from '#/../public/me_main_photo.png'
 import { fadeIn, rise } from '#/ui/motion'
+import { AppLanguageContext } from '#/contexts/AppLanguageContext'
 
 export const Route = createFileRoute('/')({ component: Home })
 
 function Home() {
+  const { language } = useContext(AppLanguageContext)
+  const isPL = language.appLanguage === 'PL'
+
   return (
     <Container
       maxWidth="xl"
@@ -52,11 +57,12 @@ function Home() {
               }}
               color="textPrimary"
             >
-              Hello,
+              {isPL ? 'Cześć,' : 'Hello,'}
             </Typography>
           </Grid>
           <Grid size={12}>
             <Typography
+              component="h1"
               sx={{
                 fontSize: {
                   xs: 'h4.fontSize',
@@ -67,7 +73,7 @@ function Home() {
               color="textPrimary"
               gutterBottom
             >
-              I'm{' '}
+              {isPL ? 'Nazywam się ' : "I'm "}
               <Box component="span" sx={{ color: 'primary.main' }}>
                 Dawid Piegza
               </Box>
@@ -89,15 +95,32 @@ function Home() {
               color="textPrimary"
               gutterBottom
             >
-              I'm a{' '}
-              <Box component="span" sx={{ color: 'primary.main' }}>
-                junior network administrator
-              </Box>{' '}
-              based in Kraków, Poland, with a solid foundation in{' '}
-              <Box component="span" sx={{ color: 'primary.main' }}>
-                web development
-              </Box>{' '}
-              and a passion for technology.
+              {isPL ? (
+                <>
+                  Jestem{' '}
+                  <Box component="span" sx={{ color: 'primary.main' }}>
+                    młodszym administratorem sieci
+                  </Box>{' '}
+                  z Krakowa, pracuję u operatora ISP i mam solidne podstawy w{' '}
+                  <Box component="span" sx={{ color: 'primary.main' }}>
+                    tworzeniu stron internetowych
+                  </Box>{' '}
+                  jako kompetencji uzupełniającej oraz pasję do technologii.
+                </>
+              ) : (
+                <>
+                  I'm{' '}
+                  <Box component="span" sx={{ color: 'primary.main' }}>
+                    junior network administrator
+                  </Box>{' '}
+                  based in Kraków, Poland, working for an ISP, with a solid
+                  foundation in{' '}
+                  <Box component="span" sx={{ color: 'primary.main' }}>
+                    web development
+                  </Box>{' '}
+                  as a supporting skill and a passion for technology.
+                </>
+              )}
             </Typography>
           </Grid>
           <Grid
@@ -122,7 +145,7 @@ function Home() {
                 width: '75%',
                 ...fadeIn(240),
               }}
-              alt="Me main photo"
+              alt={isPL ? 'Portret Dawida Piegzy' : 'Portrait of Dawid Piegza'}
               src={me_main_photo}
             />
           </Grid>
@@ -137,12 +160,16 @@ function Home() {
             }}
           >
             <Button
+              component={Link}
+              to="/contact"
               variant="contained"
               disableElevation
               color="primary"
               fullWidth
             >
-              GOT A Question? PING ME!
+              {isPL
+                ? 'Masz pytanie? Napisz do mnie'
+                : 'Got a question? Get in touch'}
             </Button>
           </Grid>
         </Grid>
@@ -168,7 +195,7 @@ function Home() {
               width: '75%',
               ...fadeIn(240),
             }}
-            alt="Me main photo"
+            alt=""
             src={me_main_photo}
           />
         </Grid>

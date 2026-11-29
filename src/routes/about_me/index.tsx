@@ -1,47 +1,29 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { Box, Container, Grid, Typography } from '@mui/material'
+import { useContext } from 'react'
 import { rise } from '#/ui/motion'
+import { AppLanguageContext } from '#/contexts/AppLanguageContext'
+import me_portrait from '#/../public/me_main_photo.png'
 
 export const Route = createFileRoute('/about_me/')({
   component: RouteComponent,
 })
 
-const facts = [
-  'Based in Kraków, Poland',
-  'Junior network administrator',
-  'Works for an ISP',
-]
-
-const lorem =
-  'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.'
-
-function ImagePlaceholder({ label, ratio }: { label: string; ratio: string }) {
-  return (
-    <Box
-      role="img"
-      aria-label={label}
-      sx={{
-        width: '100%',
-        aspectRatio: ratio,
-        display: 'grid',
-        placeItems: 'center',
-        p: 2,
-        textAlign: 'center',
-        border: 1,
-        borderStyle: 'dashed',
-        borderColor: 'divider',
-        borderRadius: 2,
-        bgcolor: 'background.paper',
-        color: 'text.secondary',
-        typography: 'caption',
-      }}
-    >
-      {label}
-    </Box>
-  )
-}
-
 function RouteComponent() {
+  const { language } = useContext(AppLanguageContext)
+  const isPL = language.appLanguage === 'PL'
+  const facts = isPL
+    ? [
+        'Mieszkam w Krakowie',
+        'Młodszy administrator sieci',
+        'Pracuję u operatora ISP',
+      ]
+    : [
+        'Based in Kraków, Poland',
+        'Junior network administrator',
+        'Works for an ISP',
+      ]
+
   return (
     <Container
       component="main"
@@ -54,12 +36,25 @@ function RouteComponent() {
         color="textPrimary"
         sx={{ mb: { xs: 4, md: 6 }, ...rise(0) }}
       >
-        About
+        {isPL ? 'O mnie' : 'About'}
       </Typography>
 
       <Grid container spacing={{ xs: 4, md: 8 }}>
         <Grid size={{ xs: 12, md: 4 }} sx={rise(160)}>
-          <ImagePlaceholder label="Portrait photo placeholder" ratio="4 / 5" />
+          <Box
+            component="img"
+            src={me_portrait}
+            alt={isPL ? 'Portret Dawida Piegzy' : 'Portrait of Dawid Piegza'}
+            sx={{
+              display: 'block',
+              width: '100%',
+              aspectRatio: '4 / 5',
+              objectFit: 'cover',
+              borderRadius: 2,
+              border: 1,
+              borderColor: 'divider',
+            }}
+          />
           <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, mt: 3 }}>
             {facts.map((fact) => (
               <Typography
@@ -91,18 +86,12 @@ function RouteComponent() {
               color="textPrimary"
               gutterBottom
             >
-              Background
-            </Typography>
-            <Typography
-              component="p"
-              variant="body1"
-              color="text.secondary"
-              sx={{ mb: 2 }}
-            >
-              {lorem}
+              {isPL ? 'Tło zawodowe' : 'Background'}
             </Typography>
             <Typography component="p" variant="body1" color="text.secondary">
-              {lorem}
+              {isPL
+                ? 'Jestem młodszym administratorem sieci z Krakowa i pracuję u operatora usług internetowych (ISP). Administrowanie sieciami to mój główny obszar zawodowy.'
+                : 'I am a junior network administrator based in Kraków, Poland, and I work for an Internet service provider (ISP). Network administration is my primary professional focus.'}
             </Typography>
           </Box>
 
@@ -116,10 +105,12 @@ function RouteComponent() {
               color="textPrimary"
               gutterBottom
             >
-              Network administration
+              {isPL ? 'Administrowanie sieciami' : 'Network administration'}
             </Typography>
             <Typography component="p" variant="body1" color="text.secondary">
-              {lorem}
+              {isPL
+                ? 'Administrowanie sieciami to mój główny obszar pracy. Szczegółowy opis obowiązków i doświadczenia pojawi się tutaj.'
+                : 'Network administration is my main area of work. A detailed description of my responsibilities and experience will be added here.'}
             </Typography>
           </Box>
 
@@ -133,10 +124,12 @@ function RouteComponent() {
               color="textPrimary"
               gutterBottom
             >
-              Web development
+              {isPL ? 'Tworzenie stron internetowych' : 'Web development'}
             </Typography>
             <Typography component="p" variant="body1" color="text.secondary">
-              {lorem}
+              {isPL
+                ? 'Tworzenie stron internetowych to moja kompetencja uzupełniająca. Mam w tym obszarze solidne podstawy i wykorzystuję je obok pracy w sieciach.'
+                : 'Web development is my supporting skill. I have a solid foundation in it and use it alongside my network work.'}
             </Typography>
           </Box>
 
@@ -147,18 +140,13 @@ function RouteComponent() {
               color="textPrimary"
               gutterBottom
             >
-              Certificates
+              {isPL ? 'Certyfikaty' : 'Certificates'}
             </Typography>
-            <Grid container spacing={2} sx={{ mt: 1 }}>
-              {[1, 2, 3, 4].map((n) => (
-                <Grid key={n} size={{ xs: 12, sm: 6 }}>
-                  <ImagePlaceholder
-                    label={`Certificate ${n} image placeholder`}
-                    ratio="4 / 3"
-                  />
-                </Grid>
-              ))}
-            </Grid>
+            <Typography component="p" variant="body1" color="text.secondary">
+              {isPL
+                ? 'Posiadam certyfikaty zawodowe. Ich nazwy, daty i wystawcy zostaną tutaj podane po potwierdzeniu.'
+                : 'I hold professional certificates. Their names, dates, and issuing organisations will be listed here once confirmed.'}
+            </Typography>
           </Box>
         </Grid>
       </Grid>
