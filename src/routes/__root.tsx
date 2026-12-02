@@ -18,6 +18,7 @@ import { Footer } from '#/components/Footer/Footer'
 import AppLanguageProvider, {
   AppLanguageContext,
 } from '#/contexts/AppLanguageContext'
+import { SnackbarProvider } from 'notistack'
 
 interface MyRouterContext {
   queryClient: QueryClient
@@ -72,7 +73,9 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
     <AppLanguageProvider>
-      <RootDocument>{children}</RootDocument>
+      <SnackbarProvider>
+        <RootDocument>{children}</RootDocument>
+      </SnackbarProvider>
     </AppLanguageProvider>
   )
 }

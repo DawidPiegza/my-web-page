@@ -64,9 +64,9 @@ const messageByCode: Record<string, Message> = {
 }
 
 export const databaseErrorsHandlerMiddleware = createMiddleware().server(
-  async ({ next }) => {
+  async ({ next, context }) => {
     try {
-      return await next()
+      return await next({ context: context })
     } catch (error) {
       if (!(error instanceof DrizzleQueryError)) {
         throw error

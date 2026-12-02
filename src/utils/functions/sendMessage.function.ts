@@ -3,13 +3,10 @@ import { contactMessages } from '#/db/schema/message'
 import { createServerFn } from '@tanstack/react-start'
 import { databaseErrorsHandlerMiddleware } from '#/utils/middlewares/databaseErrorsHandlerMiddleware'
 
-interface SendMessageData {
-  email: string
-  message: string
-}
-
 export const sendMessageFunction = createServerFn({ method: 'POST' })
-  .validator((data: SendMessageData) => data)
+  .validator(
+    (data: { lang: 'PL' | 'ENG'; email: string; message: string }) => data,
+  )
   .middleware([databaseErrorsHandlerMiddleware])
   .handler(async ({ data }) => {
     await db.insert(contactMessages).values({

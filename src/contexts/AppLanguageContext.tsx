@@ -10,7 +10,7 @@ export type WebsiteLanguageContextType = {
   setEngLanguage: () => void
 }
 
-const defaultLanguage: IWebsiteLanguage = { appLanguage: 'PL' }
+const defaultLanguage: IWebsiteLanguage = { appLanguage: 'ENG' }
 
 export const AppLanguageContext = createContext<WebsiteLanguageContextType>({
   language: defaultLanguage,

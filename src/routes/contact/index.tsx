@@ -14,6 +14,9 @@ import { rise } from '#/ui/motion'
 import { AppLanguageContext } from '#/contexts/AppLanguageContext'
 import { useForm } from '@tanstack/react-form'
 import { createContactMessageSchema } from '#/db/schema/message'
+import { useMutation } from '@tanstack/react-query'
+import { enqueueSnackbar } from 'notistack'
+import SendIcon from '@mui/icons-material/Send'
 
 export const Route = createFileRoute('/contact/')({
   component: ContactPage,
@@ -36,6 +39,26 @@ function ContactPage() {
 
   const contactMessageSchema = createContactMessageSchema(language.appLanguage)
 
+  const sendMessage = useMutation({
+    mutationFn: async (data: {
+      lang: 'PL' | 'ENG'
+      email: string
+      message: string
+    }) => {
+      await new Promise((resolve) => setTimeout(resolve, 3000))
+      return sendMessageFunction({ data })
+    },
+    onError: (error) => {
+      enqueueSnackbar(error.message, { variant: 'error' })
+    },
+    onSuccess: () => {
+      enqueueSnackbar(
+        isPL ? 'Wiadomość wysłana pomyślnie' : 'Message sent successfully',
+        { variant: 'success' },
+      )
+    },
+  })
+
   const form = useForm({
     defaultValues: {
       email: '',
@@ -46,7 +69,11 @@ function ContactPage() {
       onSubmit: contactMessageSchema,
     },
     onSubmit: async ({ value }) => {
-      await sendMessageFunction({ data: contactMessageSchema.parse(value) })
+      await sendMessage.mutateAsync({
+        lang: language.appLanguage,
+        email: value.email,
+        message: value.message,
+      })
     },
   })
   return (
@@ -80,7 +107,6 @@ function ContactPage() {
           ? 'Masz pytanie lub projekt na myśli? Zostaw adres e-mail i wiadomość, a odpowiem na podany adres.'
           : 'Got a question or a project in mind? Leave your email address and a message, and I will reply to the email address you provide.'}
       </Typography>
-
       <Grid container spacing={{ xs: 6, md: 8 }} sx={{ mt: { xs: 5, md: 7 } }}>
         <Grid size={{ xs: 12, md: 5 }}>
           <Typography
@@ -187,6 +213,10 @@ function ContactPage() {
               type="submit"
               variant="contained"
               disableElevation
+              size="small"
+              endIcon={<SendIcon />}
+              loading={sendMessage.isPending}
+              loadingPosition="end"
               sx={{
                 alignSelf: { xs: 'stretch', sm: 'flex-start' },
                 ...rise(400),
