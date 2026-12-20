@@ -56,6 +56,12 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         content: '#0B1220',
       },
     ],
+    scripts: [
+      {
+        src: 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit',
+        defer: true,
+      },
+    ],
     links: [
       {
         rel: 'stylesheet',

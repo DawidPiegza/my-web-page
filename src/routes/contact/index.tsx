@@ -9,8 +9,8 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
-import { useContext } from 'react'
-import { rise } from '#/ui/motion'
+import { useContext, useEffect, useRef } from 'react'
+import { EASE_OUT, reveal, rise } from '#/ui/motion'
 import { AppLanguageContext } from '#/contexts/AppLanguageContext'
 import { useForm } from '@tanstack/react-form'
 import { createContactMessageSchema } from '#/db/schema/message'
@@ -39,6 +39,39 @@ function ContactPage() {
 
   const contactMessageSchema = createContactMessageSchema(language.appLanguage)
 
+  const turnstileWidgetId = useRef<string>(undefined)
+
+  useEffect(() => {
+    let interval: ReturnType<typeof setInterval> | undefined
+    const render = () => {
+      if (!window.turnstile) return false
+      turnstileWidgetId.current = window.turnstile.render(
+        '#turnstile-container',
+        {
+          sitekey: import.meta.env.VITE_TURNSTILE_SITE_KEY,
+          callback: (token: string) => {
+            console.log('Success:', token)
+            form.setFieldValue('turnstileToken', token)
+          },
+          'expired-callback': () => form.setFieldValue('turnstileToken', ''),
+        },
+      )
+      return true
+    }
+    if (!render()) {
+      interval = setInterval(() => {
+        if (render()) clearInterval(interval)
+      }, 100)
+    }
+    return () => {
+      clearInterval(interval)
+      if (turnstileWidgetId.current) {
+        window.turnstile?.remove(turnstileWidgetId.current)
+        turnstileWidgetId.current = undefined
+      }
+    }
+  }, [])
+
   const sendMessage = useMutation({
     mutationFn: async (data: {
       lang: 'PL' | 'ENG'
@@ -63,6 +96,7 @@ function ContactPage() {
     defaultValues: {
       email: '',
       message: '',
+      turnstileToken: '',
     },
     validators: {
       onBlur: contactMessageSchema,
@@ -209,21 +243,46 @@ function ContactPage() {
                 />
               )}
             />
-            <Button
-              type="submit"
-              variant="contained"
-              disableElevation
-              size="small"
-              endIcon={<SendIcon />}
-              loading={sendMessage.isPending}
-              loadingPosition="end"
-              sx={{
-                alignSelf: { xs: 'stretch', sm: 'flex-start' },
-                ...rise(400),
-              }}
-            >
-              {isPL ? 'Wyślij wiadomość' : 'Send message'}
-            </Button>
+            <form.Subscribe
+              selector={(state) => ({
+                verified: state.values.turnstileToken !== '',
+              })}
+              children={({ verified }) => (
+                <>
+                  <Box sx={reveal(!verified)} inert={verified}>
+                    <Box>
+                      <Box id="turnstile-container" sx={{ pt: 1 }} />
+                    </Box>
+                  </Box>
+                  <Box sx={reveal(verified, 220)} inert={!verified}>
+                    <Box sx={{ pt: 1 }}>
+                      <Button
+                        type="submit"
+                        variant="contained"
+                        disableElevation
+                        size="small"
+                        endIcon={<SendIcon />}
+                        loading={sendMessage.isPending}
+                        loadingPosition="end"
+                        sx={{
+                          alignSelf: { xs: 'stretch', sm: 'flex-start' },
+                          clipPath: verified
+                            ? 'inset(0 0 0 0)'
+                            : 'inset(0 100% 0 0)',
+                          transition: `clip-path 500ms ${EASE_OUT} 300ms`,
+                          '@media (prefers-reduced-motion: reduce)': {
+                            clipPath: 'none',
+                            transition: 'none',
+                          },
+                        }}
+                      >
+                        {isPL ? 'Wyślij wiadomość' : 'Send message'}
+                      </Button>
+                    </Box>
+                  </Box>
+                </>
+              )}
+            />
           </Paper>
         </Grid>
       </Grid>
