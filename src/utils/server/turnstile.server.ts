@@ -12,6 +12,7 @@ export async function verifyTurnstileToken(
   try {
     const response = await fetch(SITEVERIFY_URL, {
       method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         secret: secret,
         response: token,

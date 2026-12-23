@@ -30,7 +30,7 @@ const loginInputSchema = z.object({
 })
 
 // Compared when the user doesn't exist, so response time doesn't reveal which emails are registered
-const LOGIN_WINDOW_MS = 15 * 60 * 1000
+const LOGIN_WINDOW_MS = 1
 const LOGIN_MAX_ATTEMPTS_PER_EMAIL = 5
 const LOGIN_MAX_ATTEMPTS_PER_IP = 10
 
