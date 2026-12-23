@@ -50,7 +50,6 @@ function ContactPage() {
         {
           sitekey: import.meta.env.VITE_TURNSTILE_SITE_KEY,
           callback: (token: string) => {
-            console.log('Success:', token)
             form.setFieldValue('turnstileToken', token)
           },
           'expired-callback': () => form.setFieldValue('turnstileToken', ''),
@@ -78,7 +77,6 @@ function ContactPage() {
       email: string
       message: string
     }) => {
-      await new Promise((resolve) => setTimeout(resolve, 3000))
       return sendMessageFunction({ data })
     },
     onError: (error) => {

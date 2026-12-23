@@ -11,7 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as About_meIndexRouteImport } from './routes/about_me/index'
+import { Route as Admin_panelIndexRouteImport } from './routes/admin_panel/index'
 import { Route as ContactIndexRouteImport } from './routes/contact/index'
+import { Route as Login_pageIndexRouteImport } from './routes/login_page/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -23,40 +25,64 @@ const About_meIndexRoute = About_meIndexRouteImport.update({
   path: '/about_me/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Admin_panelIndexRoute = Admin_panelIndexRouteImport.update({
+  id: '/admin_panel/',
+  path: '/admin_panel/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactIndexRoute = ContactIndexRouteImport.update({
   id: '/contact/',
   path: '/contact/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Login_pageIndexRoute = Login_pageIndexRouteImport.update({
+  id: '/login_page/',
+  path: '/login_page/',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about_me/': typeof About_meIndexRoute
+  '/admin_panel/': typeof Admin_panelIndexRoute
   '/contact/': typeof ContactIndexRoute
+  '/login_page/': typeof Login_pageIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about_me': typeof About_meIndexRoute
+  '/admin_panel': typeof Admin_panelIndexRoute
   '/contact': typeof ContactIndexRoute
+  '/login_page': typeof Login_pageIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about_me/': typeof About_meIndexRoute
+  '/admin_panel/': typeof Admin_panelIndexRoute
   '/contact/': typeof ContactIndexRoute
+  '/login_page/': typeof Login_pageIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about_me/' | '/contact/'
+  fullPaths: '/' | '/about_me/' | '/admin_panel/' | '/contact/' | '/login_page/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about_me' | '/contact'
-  id: '__root__' | '/' | '/about_me/' | '/contact/'
+  to: '/' | '/about_me' | '/admin_panel' | '/contact' | '/login_page'
+  id:
+    | '__root__'
+    | '/'
+    | '/about_me/'
+    | '/admin_panel/'
+    | '/contact/'
+    | '/login_page/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   About_meIndexRoute: typeof About_meIndexRoute
+  Admin_panelIndexRoute: typeof Admin_panelIndexRoute
   ContactIndexRoute: typeof ContactIndexRoute
+  Login_pageIndexRoute: typeof Login_pageIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -75,11 +101,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof About_meIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin_panel/': {
+      id: '/admin_panel/'
+      path: '/admin_panel'
+      fullPath: '/admin_panel/'
+      preLoaderRoute: typeof Admin_panelIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/contact/': {
       id: '/contact/'
       path: '/contact'
       fullPath: '/contact/'
       preLoaderRoute: typeof ContactIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login_page/': {
+      id: '/login_page/'
+      path: '/login_page'
+      fullPath: '/login_page/'
+      preLoaderRoute: typeof Login_pageIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -88,7 +128,9 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   About_meIndexRoute: About_meIndexRoute,
+  Admin_panelIndexRoute: Admin_panelIndexRoute,
   ContactIndexRoute: ContactIndexRoute,
+  Login_pageIndexRoute: Login_pageIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
