@@ -12,10 +12,13 @@ import {
 import HomeIcon from '@mui/icons-material/Home'
 import PersonIcon from '@mui/icons-material/Person'
 import ContactPageIcon from '@mui/icons-material/ContactPage'
+import LoginIcon from '@mui/icons-material/Login'
+import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings'
 import CloseIcon from '@mui/icons-material/Close'
 import { useContext } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { AppLanguageContext } from '#/contexts/AppLanguageContext'
+import { useSession } from '#/utils/hooks/useSession'
 
 interface IAppDrawerProps {
   open: boolean
@@ -26,6 +29,7 @@ export function AppDrawer({ open, setOpen }: IAppDrawerProps) {
   const navigate = useNavigate()
   const { language } = useContext(AppLanguageContext)
   const isPL = language.appLanguage === 'PL'
+  const { data: session } = useSession()
 
   const drawerList = [
     { text: isPL ? 'Start' : 'Home', navigationLink: '/', icon: <HomeIcon /> },
@@ -39,6 +43,17 @@ export function AppDrawer({ open, setOpen }: IAppDrawerProps) {
       navigationLink: '/contact',
       icon: <ContactPageIcon />,
     },
+    session
+      ? {
+          text: isPL ? 'Panel admina' : 'Admin panel',
+          navigationLink: '/admin_panel',
+          icon: <AdminPanelSettingsIcon />,
+        }
+      : {
+          text: isPL ? 'Logowanie' : 'Log in',
+          navigationLink: '/login_page',
+          icon: <LoginIcon />,
+        },
   ]
 
   return (

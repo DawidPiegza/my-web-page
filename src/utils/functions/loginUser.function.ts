@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto'
+import { randomBytes } from 'node:crypto'
 import bcrypt from 'bcryptjs'
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
@@ -11,9 +11,9 @@ import {
 import db from '#/db'
 import { sessions } from '#/db/schema/session'
 import { users } from '#/db/schema/user'
+import { SESSION_COOKIE_NAME, hashSessionToken } from '#/utils/session.server'
 import { databaseErrorsHandlerMiddleware } from '#/utils/middlewares/databaseErrorsHandlerMiddleware'
 
-export const SESSION_COOKIE_NAME = 'session'
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7
 const INVALID_CREDENTIALS_MESSAGE = 'Invalid email or password'
 
@@ -25,9 +25,6 @@ const loginInputSchema = z.object({
 // Compared when the user doesn't exist, so response time doesn't reveal which emails are registered
 const DUMMY_HASH =
   '$2b$12$CmDZztRnOhBRAPu/83LF9eM7qLDfobgD.hAxzcpUs4DHEVJsE2W5S'
-
-export const hashSessionToken = (token: string) =>
-  createHash('sha256').update(token).digest('hex')
 
 export const loginUserFunction = createServerFn({ method: 'POST' })
   .validator((data: unknown) => {

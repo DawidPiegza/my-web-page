@@ -12,6 +12,7 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import { Link } from '@tanstack/react-router'
 import { useContext } from 'react'
 import { AppLanguageContext } from '#/contexts/AppLanguageContext'
+import { useSession } from '#/utils/hooks/useSession'
 
 interface INavbarProps {
   currentTheme: 'light' | 'dark'
@@ -33,6 +34,11 @@ export function Navbar({
     { label: isPL ? 'O mnie' : 'About', to: '/about_me' },
     { label: isPL ? 'Kontakt' : 'Contact', to: '/contact' },
   ]
+  const { data: session } = useSession()
+  const accountLink = session
+    ? { label: isPL ? 'Panel admina' : 'Admin panel', to: '/admin_panel' }
+    : { label: isPL ? 'Logowanie' : 'Log in', to: '/login_page' }
+  const desktopLinks = [...navLinks, accountLink]
 
   return (
     <AppBar
@@ -81,7 +87,7 @@ export function Navbar({
             aria-label={isPL ? 'Główna nawigacja' : 'Main navigation'}
             sx={{ display: { xs: 'none', md: 'flex' }, gap: 1 }}
           >
-            {navLinks.map((link) => (
+            {desktopLinks.map((link) => (
               <Link
                 key={link.to}
                 to={link.to}
