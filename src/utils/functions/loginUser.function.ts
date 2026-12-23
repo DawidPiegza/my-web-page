@@ -3,18 +3,18 @@ import bcrypt from 'bcryptjs'
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { createServerFn } from '@tanstack/react-start'
-import {
-  getRequestHeader,
-  getRequestIP,
-  setCookie,
-} from '@tanstack/react-start/server'
+import { getRequestHeader, getRequestIP } from '@tanstack/react-start/server'
 import db from '#/db'
 import { sessions } from '#/db/schema/session'
 import { users } from '#/db/schema/user'
-import { SESSION_COOKIE_NAME, hashSessionToken } from '#/utils/session.server'
+import {
+  SESSION_TTL_MS,
+  deleteExpiredSessions,
+  hashSessionToken,
+  setSessionCookie,
+} from '#/utils/functions/session.function'
 import { databaseErrorsHandlerMiddleware } from '#/utils/middlewares/databaseErrorsHandlerMiddleware'
 
-const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7
 const INVALID_CREDENTIALS_MESSAGE = 'Invalid email or password'
 
 const loginInputSchema = z.object({
@@ -62,13 +62,9 @@ export const loginUserFunction = createServerFn({ method: 'POST' })
       userAgent: getRequestHeader('user-agent') ?? null,
     })
 
-    setCookie(SESSION_COOKIE_NAME, token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      expires: expiresAt,
-    })
+    setSessionCookie(token, expiresAt)
+
+    await deleteExpiredSessions()
 
     return { email: user.email, role: user.role }
   })

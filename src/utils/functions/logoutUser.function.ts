@@ -4,7 +4,10 @@ import { deleteCookie, getCookie } from '@tanstack/react-start/server'
 import db from '#/db'
 import { sessions } from '#/db/schema/session'
 import { databaseErrorsHandlerMiddleware } from '#/utils/middlewares/databaseErrorsHandlerMiddleware'
-import { SESSION_COOKIE_NAME, hashSessionToken } from '#/utils/session.server'
+import {
+  SESSION_COOKIE_NAME,
+  hashSessionToken,
+} from '#/utils/functions/session.function'
 
 export const logoutUserFunction = createServerFn({ method: 'POST' })
   .middleware([databaseErrorsHandlerMiddleware])
