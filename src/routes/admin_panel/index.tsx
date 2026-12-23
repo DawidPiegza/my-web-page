@@ -6,7 +6,7 @@ import { enqueueSnackbar } from 'notistack'
 import { useContext } from 'react'
 import { AppLanguageContext } from '#/contexts/AppLanguageContext'
 import { rise } from '#/ui/motion'
-import { getSessionFunction } from '#/utils/functions/getSession.function'
+import { getSessionFunction } from '#/utils/functions/session.function'
 import { logoutUserFunction } from '#/utils/functions/logoutUser.function'
 import { SESSION_QUERY_KEY, useSession } from '#/utils/hooks/useSession'
 

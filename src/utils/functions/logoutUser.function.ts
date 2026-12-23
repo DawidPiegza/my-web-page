@@ -7,7 +7,7 @@ import { databaseErrorsHandlerMiddleware } from '#/utils/middlewares/databaseErr
 import {
   SESSION_COOKIE_NAME,
   hashSessionToken,
-} from '#/utils/functions/session.function'
+} from '#/utils/server/session.server'
 
 export const logoutUserFunction = createServerFn({ method: 'POST' })
   .middleware([databaseErrorsHandlerMiddleware])

@@ -12,7 +12,7 @@ import {
   deleteExpiredSessions,
   hashSessionToken,
   setSessionCookie,
-} from '#/utils/functions/session.function'
+} from '#/utils/server/session.server'
 import { databaseErrorsHandlerMiddleware } from '#/utils/middlewares/databaseErrorsHandlerMiddleware'
 
 const INVALID_CREDENTIALS_MESSAGE = 'Invalid email or password'

@@ -1,5 +1,5 @@
+import { getSessionFunction } from '#/utils/functions/session.function'
 import { useQuery } from '@tanstack/react-query'
-import { getSessionFunction } from '#/utils/functions/getSession.function'
 
 export const SESSION_QUERY_KEY = ['session']
 
