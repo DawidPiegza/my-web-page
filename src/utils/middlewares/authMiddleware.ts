@@ -1,6 +1,6 @@
 import { createMiddleware } from '@tanstack/react-start'
 import { databaseErrorsHandlerMiddleware } from '#/utils/middlewares/databaseErrorsHandlerMiddleware'
-import { UNAUTHORIZED_MESSAGE } from '#/utils/authErrors'
+import { AuthError } from '#/utils/authErrors'
 import { getCurrentSession } from '#/utils/server/session.server'
 
 export const authMiddleware = createMiddleware()
@@ -9,7 +9,7 @@ export const authMiddleware = createMiddleware()
     const user = await getCurrentSession()
 
     if (!user) {
-      throw new Error(UNAUTHORIZED_MESSAGE)
+      throw new Error(AuthError.Unauthorized)
     }
 
     return next({ context: { user } })

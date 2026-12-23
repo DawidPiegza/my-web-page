@@ -10,7 +10,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
-import { useContext, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { useForm } from '@tanstack/react-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { enqueueSnackbar } from 'notistack'
@@ -19,15 +19,14 @@ import LoginIcon from '@mui/icons-material/Login'
 import Visibility from '@mui/icons-material/Visibility'
 import VisibilityOff from '@mui/icons-material/VisibilityOff'
 import { AppLanguageContext } from '#/contexts/AppLanguageContext'
-import { rise } from '#/ui/motion'
+import { EASE_OUT, reveal, rise } from '#/ui/motion'
 import { loginUserFunction } from '#/utils/functions/loginUser.function'
+import { AuthError } from '#/utils/authErrors'
 import { SESSION_QUERY_KEY } from '#/utils/hooks/useSession'
 
 export const Route = createFileRoute('/login_page/')({
   component: LoginPage,
 })
-
-const SERVER_INVALID_CREDENTIALS = 'Invalid email or password'
 
 function LoginPage() {
   const { language } = useContext(AppLanguageContext)
@@ -53,20 +52,39 @@ function LoginPage() {
       isPL ? 'Nieprawidłowy adres e-mail' : 'Invalid email address',
     ),
     password: z.string().min(1, isPL ? 'Podaj hasło' : 'Enter your password'),
+    turnstileToken: z
+      .string()
+      .min(
+        1,
+        isPL ? 'Token Turnstile jest wymagany' : 'Turnstile token is required',
+      ),
   })
 
+  const turnstileWidgetId = useRef<string>(undefined)
+
   const login = useMutation({
-    mutationFn: (data: { email: string; password: string }) =>
-      loginUserFunction({ data }),
+    mutationFn: (data: {
+      email: string
+      password: string
+      turnstileToken: string
+    }) => loginUserFunction({ data }),
     onError: (error) => {
-      enqueueSnackbar(
-        error.message === SERVER_INVALID_CREDENTIALS
-          ? isPL
-            ? 'Nieprawidłowy adres e-mail lub hasło'
-            : 'Invalid email or password'
-          : error.message,
-        { variant: 'error' },
-      )
+      let message = error.message
+      if (message === AuthError.InvalidCredentials) {
+        message = isPL
+          ? 'Nieprawidłowy adres e-mail lub hasło'
+          : 'Invalid email or password'
+      } else if (message === AuthError.TurnstileFailed) {
+        message = isPL
+          ? 'Weryfikacja nie powiodła się. Spróbuj ponownie'
+          : 'Verification failed. Please try again'
+      }
+      enqueueSnackbar(message, { variant: 'error' })
+      // A Turnstile token is single-use, so a new one is needed for every attempt
+      form.setFieldValue('turnstileToken', '')
+      if (turnstileWidgetId.current) {
+        window.turnstile?.reset(turnstileWidgetId.current)
+      }
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEY })
@@ -75,12 +93,42 @@ function LoginPage() {
   })
 
   const form = useForm({
-    defaultValues: { email: '', password: '' },
+    defaultValues: { email: '', password: '', turnstileToken: '' },
     validators: { onBlur: loginSchema, onSubmit: loginSchema },
     onSubmit: async ({ value }) => {
       await login.mutateAsync(value)
     },
   })
+
+  useEffect(() => {
+    let interval: ReturnType<typeof setInterval> | undefined
+    const render = () => {
+      if (!window.turnstile) return false
+      turnstileWidgetId.current = window.turnstile.render(
+        '#turnstile-container',
+        {
+          sitekey: import.meta.env.VITE_TURNSTILE_SITE_KEY,
+          callback: (token: string) => {
+            form.setFieldValue('turnstileToken', token)
+          },
+          'expired-callback': () => form.setFieldValue('turnstileToken', ''),
+        },
+      )
+      return true
+    }
+    if (!render()) {
+      interval = setInterval(() => {
+        if (render()) clearInterval(interval)
+      }, 100)
+    }
+    return () => {
+      clearInterval(interval)
+      if (turnstileWidgetId.current) {
+        window.turnstile?.remove(turnstileWidgetId.current)
+        turnstileWidgetId.current = undefined
+      }
+    }
+  }, [])
 
   return (
     <Container
@@ -238,19 +286,45 @@ function LoginPage() {
                 />
               )}
             />
-            <Box sx={{ pt: 1 }}>
-              <Button
-                type="submit"
-                variant="contained"
-                disableElevation
-                size="small"
-                endIcon={<LoginIcon />}
-                loading={login.isPending}
-                loadingPosition="end"
-              >
-                {isPL ? 'Zaloguj się' : 'Log in'}
-              </Button>
-            </Box>
+            <form.Subscribe
+              selector={(state) => ({
+                verified: state.values.turnstileToken !== '',
+              })}
+              children={({ verified }) => (
+                <>
+                  <Box sx={reveal(!verified)} inert={verified}>
+                    <Box>
+                      <Box id="turnstile-container" sx={{ pt: 1 }} />
+                    </Box>
+                  </Box>
+                  <Box sx={reveal(verified, 220)} inert={!verified}>
+                    <Box sx={{ pt: 1 }}>
+                      <Button
+                        type="submit"
+                        variant="contained"
+                        disableElevation
+                        size="small"
+                        endIcon={<LoginIcon />}
+                        loading={login.isPending}
+                        loadingPosition="end"
+                        sx={{
+                          clipPath: verified
+                            ? 'inset(0 0 0 0)'
+                            : 'inset(0 100% 0 0)',
+                          transition: `clip-path 500ms ${EASE_OUT} 300ms`,
+                          '@media (prefers-reduced-motion: reduce)': {
+                            clipPath: 'none',
+                            transition: 'none',
+                          },
+                        }}
+                      >
+                        {isPL ? 'Zaloguj się' : 'Log in'}
+                      </Button>
+                    </Box>
+                  </Box>
+                </>
+              )}
+            />
           </Paper>
         </Grid>
       </Grid>

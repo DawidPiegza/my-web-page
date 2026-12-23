@@ -15,6 +15,7 @@ import { AppLanguageContext } from '#/contexts/AppLanguageContext'
 import { useForm } from '@tanstack/react-form'
 import { createContactMessageSchema } from '#/db/schema/message'
 import { useMutation } from '@tanstack/react-query'
+import { AuthError } from '#/utils/authErrors'
 import { enqueueSnackbar } from 'notistack'
 import SendIcon from '@mui/icons-material/Send'
 
@@ -76,11 +77,26 @@ function ContactPage() {
       lang: 'PL' | 'ENG'
       email: string
       message: string
+      turnstileToken: string
     }) => {
       return sendMessageFunction({ data })
     },
     onError: (error) => {
-      enqueueSnackbar(error.message, { variant: 'error' })
+      enqueueSnackbar(
+        error.message === AuthError.TurnstileFailed
+          ? isPL
+            ? 'Weryfikacja nie powiodła się. Spróbuj ponownie'
+            : 'Verification failed. Please try again'
+          : error.message,
+        { variant: 'error' },
+      )
+    },
+    onSettled: () => {
+      // A Turnstile token is single-use, so a new one is needed for every attempt
+      form.setFieldValue('turnstileToken', '')
+      if (turnstileWidgetId.current) {
+        window.turnstile?.reset(turnstileWidgetId.current)
+      }
     },
     onSuccess: () => {
       enqueueSnackbar(
@@ -105,6 +121,7 @@ function ContactPage() {
         lang: language.appLanguage,
         email: value.email,
         message: value.message,
+        turnstileToken: value.turnstileToken,
       })
     },
   })
