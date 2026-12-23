@@ -87,7 +87,11 @@ function ContactPage() {
           ? isPL
             ? 'Weryfikacja nie powiodła się. Spróbuj ponownie'
             : 'Verification failed. Please try again'
-          : error.message,
+          : error.message === AuthError.TooManyRequests
+            ? isPL
+              ? 'Zbyt wiele wiadomości. Spróbuj ponownie później'
+              : 'Too many messages. Please try again later'
+            : error.message,
         { variant: 'error' },
       )
     },

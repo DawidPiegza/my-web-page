@@ -78,6 +78,10 @@ function LoginPage() {
         message = isPL
           ? 'Weryfikacja nie powiodła się. Spróbuj ponownie'
           : 'Verification failed. Please try again'
+      } else if (message === AuthError.TooManyRequests) {
+        message = isPL
+          ? 'Zbyt wiele prób. Spróbuj ponownie za kilka minut'
+          : 'Too many attempts. Please try again in a few minutes'
       }
       enqueueSnackbar(message, { variant: 'error' })
       // A Turnstile token is single-use, so a new one is needed for every attempt

@@ -8,7 +8,15 @@ import { getRequestIP } from '@tanstack/react-start/server'
 import { z } from 'zod'
 import { AuthError } from '#/utils/authErrors'
 import { databaseErrorsHandlerMiddleware } from '#/utils/middlewares/databaseErrorsHandlerMiddleware'
+import {
+  deleteOldRateLimits,
+  isRateLimited,
+  recordAttempt,
+} from '#/utils/server/rateLimit.server'
 import { verifyTurnstileToken } from '#/utils/server/turnstile.server'
+
+const MESSAGE_WINDOW_MS = 60 * 60 * 1000
+const MESSAGE_MAX_PER_IP = 3
 
 const sendMessageInputSchema = z.object({
   lang: z.enum(['PL', 'ENG']),
@@ -37,6 +45,25 @@ export const sendMessageFunction = createServerFn({ method: 'POST' })
 
     if (!turnstileValid) {
       throw new Error(AuthError.TurnstileFailed)
+    }
+
+    const ip = getRequestIP()
+    const ipKey = ip ? `ip:${ip}` : null
+
+    if (ipKey) {
+      if (
+        await isRateLimited(
+          'contact_message',
+          ipKey,
+          MESSAGE_MAX_PER_IP,
+          MESSAGE_WINDOW_MS,
+        )
+      ) {
+        throw new Error(AuthError.TooManyRequests)
+      }
+
+      await recordAttempt('contact_message', [ipKey])
+      await deleteOldRateLimits()
     }
 
     await db.insert(contactMessages).values({

@@ -15,6 +15,12 @@ import {
   hashSessionToken,
   setSessionCookie,
 } from '#/utils/server/session.server'
+import {
+  clearAttempts,
+  deleteOldRateLimits,
+  isRateLimited,
+  recordAttempt,
+} from '#/utils/server/rateLimit.server'
 import { databaseErrorsHandlerMiddleware } from '#/utils/middlewares/databaseErrorsHandlerMiddleware'
 
 const loginInputSchema = z.object({
@@ -24,6 +30,10 @@ const loginInputSchema = z.object({
 })
 
 // Compared when the user doesn't exist, so response time doesn't reveal which emails are registered
+const LOGIN_WINDOW_MS = 15 * 60 * 1000
+const LOGIN_MAX_ATTEMPTS_PER_EMAIL = 5
+const LOGIN_MAX_ATTEMPTS_PER_IP = 10
+
 const DUMMY_HASH =
   '$2b$12$CmDZztRnOhBRAPu/83LF9eM7qLDfobgD.hAxzcpUs4DHEVJsE2W5S'
 
@@ -48,6 +58,31 @@ export const loginUserFunction = createServerFn({ method: 'POST' })
       throw new Error(AuthError.TurnstileFailed)
     }
 
+    const ip = getRequestIP()
+    const emailKey = `email:${data.email}`
+    const ipKey = ip ? `ip:${ip}` : null
+
+    const [emailLimited, ipLimited] = await Promise.all([
+      isRateLimited(
+        'login',
+        emailKey,
+        LOGIN_MAX_ATTEMPTS_PER_EMAIL,
+        LOGIN_WINDOW_MS,
+      ),
+      ipKey
+        ? isRateLimited(
+            'login',
+            ipKey,
+            LOGIN_MAX_ATTEMPTS_PER_IP,
+            LOGIN_WINDOW_MS,
+          )
+        : false,
+    ])
+
+    if (emailLimited || ipLimited) {
+      throw new Error(AuthError.TooManyRequests)
+    }
+
     const user = (
       await db.select().from(users).where(eq(users.email, data.email)).limit(1)
     ).at(0)
@@ -58,6 +93,7 @@ export const loginUserFunction = createServerFn({ method: 'POST' })
     )
 
     if (!user || !user.isActive || !passwordMatches) {
+      await recordAttempt('login', ipKey ? [emailKey, ipKey] : [emailKey])
       throw new Error(AuthError.InvalidCredentials)
     }
 
@@ -74,7 +110,8 @@ export const loginUserFunction = createServerFn({ method: 'POST' })
 
     setSessionCookie(token, expiresAt)
 
-    await deleteExpiredSessions()
+    await clearAttempts('login', emailKey)
+    await Promise.all([deleteExpiredSessions(), deleteOldRateLimits()])
 
     return { email: user.email, role: user.role }
   })
